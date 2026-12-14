@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Build Windows exe
+        run: |
+          dotnet publish app_cross/SleepStressPredictor.Maui.csproj `
+            -f net11.0-windows10.0.19041.0 -c Release -r win-x64 `
+            --self-contained true -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: app_cross/bin/Release/net11.0-windows10.0.19041.0/win-x64/publish/*.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Install MAUI workload
+        run: dotnet workload install maui
+      - name: Build macOS app
+        run: |
+          dotnet publish app_cross/SleepStressPredictor.Maui.csproj \
+            -f net11.0-maccatalyst -c Release -r maccatalyst-arm64 \
+            --self-contained true -p:CreatePackage=false
+      - name: Create DMG
+        run: |
+          brew install create-dmg
+          create-dmg --volname "Sleep-Stress Predictor" \
+            --app-drop-link 450 200 \
+            "SleepStressPredictor.dmg" \
+            "app_cross/bin/Release/net11.0-maccatalyst/maccatalyst-arm64/SleepStressPredictor.Maui.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmg
+          path: SleepStressPredictor.dmg
+
+  create-release:
+    needs: [build-windows, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-exe
+          path: release/windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-dmg
+          path: release/macos
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/windows/*.exe
+            release/macos/*.dmg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
