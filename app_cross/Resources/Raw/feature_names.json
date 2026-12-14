@@ -1,0 +1,94 @@
+{
+  "feature_names": [
+    "num__Age",
+    "num__Sleep Duration",
+    "num__Physical Activity Level",
+    "num__Systolic",
+    "num__Diastolic",
+    "cat__Gender_Female",
+    "cat__Gender_Male",
+    "cat__Occupation_Accountant",
+    "cat__Occupation_Doctor",
+    "cat__Occupation_Engineer",
+    "cat__Occupation_Lawyer",
+    "cat__Occupation_Nurse",
+    "cat__Occupation_Sales Representative",
+    "cat__Occupation_Salesperson",
+    "cat__Occupation_Scientist",
+    "cat__Occupation_Software Engineer",
+    "cat__Occupation_Teacher",
+    "cat__BMI Category_Normal",
+    "cat__BMI Category_Obese",
+    "cat__BMI Category_Overweight"
+  ],
+  "numeric_features": [
+    "Age",
+    "Sleep Duration",
+    "Physical Activity Level",
+    "Systolic",
+    "Diastolic"
+  ],
+  "categorical_features": [
+    "Gender",
+    "Occupation",
+    "BMI Category"
+  ],
+  "categories": {
+    "Gender": [
+      "Female",
+      "Male"
+    ],
+    "Occupation": [
+      "Accountant",
+      "Doctor",
+      "Engineer",
+      "Lawyer",
+      "Manager",
+      "Nurse",
+      "Sales Representative",
+      "Salesperson",
+      "Scientist",
+      "Software Engineer",
+      "Teacher"
+    ],
+    "BMI Category": [
+      "Normal",
+      "Obese",
+      "Overweight"
+    ]
+  },
+  "business_threshold": 0.22777777777777777,
+  "best_model": "CatBoost",
+  "metrics": [
+    {
+      "model": "Dummy",
+      "PR-AUC": 0.66,
+      "ROC-AUC": 0.5,
+      "F1@0.5": 0.0,
+      "Brier": 0.32
+    },
+    {
+      "model": "LogReg",
+      "PR-AUC": 0.988,
+      "ROC-AUC": 0.992,
+      "F1@0.5": 0.958,
+      "Brier": 0.027
+    },
+    {
+      "model": "LightGBM",
+      "PR-AUC": 1.0,
+      "ROC-AUC": 1.0,
+      "F1@0.5": 0.98,
+      "Brier": 0.008
+    },
+    {
+      "model": "CatBoost",
+      "PR-AUC": 1.0,
+      "ROC-AUC": 1.0,
+      "F1@0.5": 1.0,
+      "Brier": 0.001
+    }
+  ],
+  "onnx_input_name": "float_input",
+  "n_features": 20
+}

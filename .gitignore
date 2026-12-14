@@ -41,6 +41,10 @@ ipython_config.py
 feature_names.json
 feature_names_v2.json
 
+# Разрешаем модель и JSON для MAUI/ресурсов
+!app_cross/Resources/Raw/*.onnx
+!app_cross/Resources/Raw/*.json
+
 # ============================================================
 # .NET / C#
 # ============================================================
