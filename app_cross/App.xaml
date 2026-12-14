@@ -1,4 +1,5 @@
 ﻿<Application xmlns:local="clr-namespace:SleepStressPredictor.Maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SleepStressPredictor.Maui.App">
     <Application.Resources>
         <ResourceDictionary>
