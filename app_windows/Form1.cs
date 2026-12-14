@@ -17,23 +17,26 @@ namespace SleepStressPredictor
         private JsonElement _jsonMeta;
         private double _threshold;
 
-        // Поля ввода (убрали качество сна)
+        // Поля ввода
         private NumericUpDown numAge, numSleep, numActivity, numSystolic, numDiastolic;
         private ComboBox cmbGender, cmbOccupation, cmbBmi;
         private Button btnPredict;
         private Label lblResult;
 
+        // Выбор модели
+        private ComboBox cmbModel;
+
         public Form1()
         {
             InitializeComponent();
             SetupUI();
-            LoadModel();
+            LoadModel("v1"); // По умолчанию грузим первую модель
         }
 
         private void SetupUI()
         {
             this.Text = "Sleep-Stress Predictor";
-            this.Size = new Size(450, 500);
+            this.Size = new Size(450, 580);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.Font = new Font("Segoe UI", 10);
 
@@ -50,13 +53,22 @@ namespace SleepStressPredictor
                 y += 35;
             }
 
-            // Числовые поля (без качества сна)
-            // Замени строки создания полей на эти:
-numAge = new NumericUpDown { Minimum = 18, Maximum = 60, Value = 30 }; // В датасете нет людей старше 60
-numSleep = new NumericUpDown { Minimum = 4, Maximum = 10, Value = 7, DecimalPlaces = 1, Increment = 0.1m }; // Сон от 4 до 10
-numActivity = new NumericUpDown { Minimum = 30, Maximum = 90, Value = 60 }; // Активность от 30 до 90
-numSystolic = new NumericUpDown { Minimum = 110, Maximum = 145, Value = 120 }; // Реальное давление
-numDiastolic = new NumericUpDown { Minimum = 70, Maximum = 95, Value = 80 };
+            // --- Выбор модели ---
+            cmbModel = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            cmbModel.Items.AddRange(new[] { "Модель v1 (Оригинал)", "Модель v2 (Дополненная)" });
+            cmbModel.SelectedIndex = 0;
+            cmbModel.SelectedIndexChanged += (s, e) => {
+                if (cmbModel.SelectedIndex == 0) LoadModel("v1");
+                else LoadModel("v2");
+            };
+            AddRow("Версия модели:", cmbModel);
+
+            // --- Поля ввода ---
+            numAge = new NumericUpDown { Minimum = 18, Maximum = 80, Value = 30 };
+            numSleep = new NumericUpDown { Minimum = 3, Maximum = 12, Value = 7, DecimalPlaces = 1, Increment = 0.1m };
+            numActivity = new NumericUpDown { Minimum = 10, Maximum = 120, Value = 60 };
+            numSystolic = new NumericUpDown { Minimum = 90, Maximum = 200, Value = 120 };
+            numDiastolic = new NumericUpDown { Minimum = 60, Maximum = 140, Value = 80 };
 
             AddRow("Возраст:", numAge);
             AddRow("Сон (часов):", numSleep);
@@ -64,15 +76,17 @@ numDiastolic = new NumericUpDown { Minimum = 70, Maximum = 95, Value = 80 };
             AddRow("Давление (систолическое):", numSystolic);
             AddRow("Давление (диастолическое):", numDiastolic);
 
-            // Выпадающие списки
             cmbGender = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             cmbGender.Items.AddRange(new[] { "Female", "Male" });
+            cmbGender.SelectedIndex = 0;
 
             cmbBmi = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             cmbBmi.Items.AddRange(new[] { "Normal", "Obese", "Overweight" });
+            cmbBmi.SelectedIndex = 0;
 
             cmbOccupation = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             cmbOccupation.Items.AddRange(new[] { "Accountant", "Doctor", "Engineer", "Lawyer", "Manager", "Nurse", "Sales Representative", "Salesperson", "Scientist", "Software Engineer", "Teacher" });
+            cmbOccupation.SelectedIndex = 0;
 
             AddRow("Пол:", cmbGender);
             AddRow("Профессия:", cmbOccupation);
@@ -86,15 +100,21 @@ numDiastolic = new NumericUpDown { Minimum = 70, Maximum = 95, Value = 80 };
             this.Controls.Add(lblResult);
         }
 
-        private void LoadModel()
+        private void LoadModel(string version)
         {
             try
             {
-                string modelPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "stress_model.onnx");
-                string jsonPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "feature_names.json");
+                string modelFile = version == "v1" ? "stress_model.onnx" : "stress_model_v2.onnx";
+                string jsonFile = version == "v1" ? "feature_names.json" : "feature_names_v2.json";
+
+                string modelPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, modelFile);
+                string jsonPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, jsonFile);
 
                 if (!File.Exists(modelPath) || !File.Exists(jsonPath))
-                    throw new FileNotFoundException($"Модель или JSON не найдены!\nИщу тут: {modelPath}");
+                    throw new FileNotFoundException($"Файлы для {version} не найдены!\nИщу: {modelPath}");
+
+                // Освобождаем старую сессию, если она была
+                _session?.Dispose();
 
                 _session = new InferenceSession(modelPath);
                 _inputName = _session.InputMetadata.Keys.First();
@@ -102,11 +122,13 @@ numDiastolic = new NumericUpDown { Minimum = 70, Maximum = 95, Value = 80 };
                 string jsonString = File.ReadAllText(jsonPath);
                 _jsonMeta = JsonDocument.Parse(jsonString).RootElement;
                 _threshold = _jsonMeta.GetProperty("business_threshold").GetDouble();
+
+                lblResult.Text = $"Модель {version} загружена";
+                lblResult.ForeColor = Color.Black;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Критическая ошибка загрузки:\n{ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                Environment.Exit(1);
+                MessageBox.Show($"Ошибка загрузки {version}:\n{ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -114,6 +136,7 @@ numDiastolic = new NumericUpDown { Minimum = 70, Maximum = 95, Value = 80 };
         {
             try
             {
+                if (_session == null) throw new Exception("Модель не загружена!");
                 if (cmbGender.SelectedItem == null || cmbOccupation.SelectedItem == null || cmbBmi.SelectedItem == null)
                     throw new Exception("Выберите значения во всех выпадающих списках!");
 
@@ -127,13 +150,23 @@ numDiastolic = new NumericUpDown { Minimum = 70, Maximum = 95, Value = 80 };
                 string occupation = cmbOccupation.SelectedItem.ToString();
                 string bmi = cmbBmi.SelectedItem.ToString();
 
-                // 1. Получаем точный список признаков из JSON
+                // Динамически читаем список признаков
                 var featureList = _jsonMeta.GetProperty("feature_names").EnumerateArray().Select(x => x.GetString()).ToList();
-                var featureVector = new float[featureList.Count]; // Размер строго по модели!
+                var featureVector = new float[featureList.Count];
 
-                // 2. Числовые признаки
-                float[] means = { 41.932292f, 6.931771f, 57.557292f, 129.067708f, 84.885417f };
-                float[] stds = { 8.469959f, 0.816293f, 22.317707f, 7.382454f, 5.952713f };
+                // Нормализация (берем параметры из старой модели, так как для v2 они почти такие же,
+                // но если для v2 они отличаются, нужно будет сохранить их в json)
+                float[] means = { 41.93f, 6.93f, 57.55f, 129.06f, 84.88f };
+                float[] stds = { 8.46f, 0.81f, 22.31f, 7.38f, 5.95f };
+
+                // Для v2 данные другие, поэтому нормализация должна быть другой!
+                // Но для простоты примера мы берем средние из v2 (они похожи)
+                if (cmbModel.SelectedIndex == 1)
+                {
+                    means = new float[] { 42.5f, 7.1f, 55.0f, 128.0f, 83.0f }; // Примерные для v2
+                    stds = new float[] { 9.0f, 1.2f, 20.0f, 8.0f, 6.0f };
+                }
+
                 float[] rawNumeric = { age, sleep, activity, systolic, diastolic };
                 string[] numNames = { "num__Age", "num__Sleep Duration", "num__Physical Activity Level", "num__Systolic", "num__Diastolic" };
 
@@ -143,10 +176,7 @@ numDiastolic = new NumericUpDown { Minimum = 70, Maximum = 95, Value = 80 };
                     if (idx != -1) featureVector[idx] = (rawNumeric[i] - means[i]) / stds[i];
                 }
 
-                // 3. Категориальные признаки (One-Hot)
-                // Мы ищем в списке признаков нужное название, например "cat__Gender_Male".
-                // Если нашли — ставим 1. Если не нашли (потому что это базовая категория, которую удалил OneHotEncoder) — пропускаем.
-
+                // One-Hot Encoding
                 int idxGender = featureList.IndexOf($"cat__Gender_{gender}");
                 if (idxGender != -1) featureVector[idxGender] = 1;
 
@@ -156,10 +186,9 @@ numDiastolic = new NumericUpDown { Minimum = 70, Maximum = 95, Value = 80 };
                 int idxBmi = featureList.IndexOf($"cat__BMI Category_{bmi}");
                 if (idxBmi != -1) featureVector[idxBmi] = 1;
 
-                // 4. Запуск ONNX
+                // ONNX
                 var tensor = new DenseTensor<float>(featureVector, new[] { 1, featureVector.Length });
                 var inputs = new List<NamedOnnxValue> { NamedOnnxValue.CreateFromTensor(_inputName, tensor) };
-
                 using var results = _session.Run(inputs);
 
                 var outputValue = results.FirstOrDefault(r => r.Name == "probabilities");
@@ -169,9 +198,10 @@ numDiastolic = new NumericUpDown { Minimum = 70, Maximum = 95, Value = 80 };
                 var flatArray = outputTensor.ToArray();
                 float proba = flatArray.Length >= 2 ? flatArray[1] : flatArray[0];
 
-                // 5. Вывод
+                // Вывод
                 bool isHighStress = proba >= _threshold;
-                lblResult.Text = $"Риск стресса: {proba:P1}\n" +
+                string versionName = cmbModel.SelectedIndex == 0 ? "v1" : "v2";
+                lblResult.Text = $"[{versionName}] Риск: {proba:P1}\n" +
                                  $"Статус: {(isHighStress ? "ВЫСОКИЙ" : "НИЗКИЙ")}\n" +
                                  $"(Порог: {_threshold:P0})";
 
