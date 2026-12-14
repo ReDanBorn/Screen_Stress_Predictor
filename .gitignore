@@ -39,6 +39,7 @@ ipython_config.py
 *.pth
 *.ckpt
 feature_names.json
+feature_names_v2.json
 
 # ============================================================
 # .NET / C#

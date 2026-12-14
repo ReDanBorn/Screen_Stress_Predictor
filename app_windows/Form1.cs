@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using System.Windows.Forms;
 using Microsoft.ML.OnnxRuntime;
@@ -104,26 +105,35 @@ namespace SleepStressPredictor
         {
             try
             {
-                string modelFile = version == "v1" ? "stress_model.onnx" : "stress_model_v2.onnx";
-                string jsonFile = version == "v1" ? "feature_names.json" : "feature_names_v2.json";
+                string modelResName = version == "v1" ? "stress_model.onnx" : "stress_model_v2.onnx";
+                string jsonResName = version == "v1" ? "feature_names.json" : "feature_names_v2.json";
 
-                string modelPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, modelFile);
-                string jsonPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, jsonFile);
+                var assembly = Assembly.GetExecutingAssembly();
+                string modelFull = assembly.GetManifestResourceNames()
+                    .FirstOrDefault(n => n.EndsWith(modelResName, StringComparison.OrdinalIgnoreCase));
+                string jsonFull = assembly.GetManifestResourceNames()
+                    .FirstOrDefault(n => n.EndsWith(jsonResName, StringComparison.OrdinalIgnoreCase));
 
-                if (!File.Exists(modelPath) || !File.Exists(jsonPath))
-                    throw new FileNotFoundException($"Файлы для {version} не найдены!\nИщу: {modelPath}");
+                if (modelFull == null || jsonFull == null)
+                    throw new Exception("Ресурсы не найдены: " + string.Join(", ", assembly.GetManifestResourceNames()));
 
-                // Освобождаем старую сессию, если она была
-                _session?.Dispose();
+                using (var jsonStream = assembly.GetManifestResourceStream(jsonFull))
+                using (var reader = new StreamReader(jsonStream))
+                {
+                    _jsonMeta = JsonDocument.Parse(reader.ReadToEnd()).RootElement;
+                    _threshold = _jsonMeta.GetProperty("business_threshold").GetDouble();
+                }
 
-                _session = new InferenceSession(modelPath);
-                _inputName = _session.InputMetadata.Keys.First();
+                using (var modelStream = assembly.GetManifestResourceStream(modelFull))
+                using (var ms = new MemoryStream())
+                {
+                    modelStream.CopyTo(ms);
+                    _session?.Dispose();
+                    _session = new InferenceSession(ms.ToArray());
+                    _inputName = _session.InputMetadata.Keys.First();
+                }
 
-                string jsonString = File.ReadAllText(jsonPath);
-                _jsonMeta = JsonDocument.Parse(jsonString).RootElement;
-                _threshold = _jsonMeta.GetProperty("business_threshold").GetDouble();
-
-                lblResult.Text = $"Модель {version} загружена";
+                lblResult.Text = $"Модель {version} загружена (встроена)";
                 lblResult.ForeColor = Color.Black;
             }
             catch (Exception ex)
@@ -154,16 +164,13 @@ namespace SleepStressPredictor
                 var featureList = _jsonMeta.GetProperty("feature_names").EnumerateArray().Select(x => x.GetString()).ToList();
                 var featureVector = new float[featureList.Count];
 
-                // Нормализация (берем параметры из старой модели, так как для v2 они почти такие же,
-                // но если для v2 они отличаются, нужно будет сохранить их в json)
+                // Нормализация
                 float[] means = { 41.93f, 6.93f, 57.55f, 129.06f, 84.88f };
                 float[] stds = { 8.46f, 0.81f, 22.31f, 7.38f, 5.95f };
 
-                // Для v2 данные другие, поэтому нормализация должна быть другой!
-                // Но для простоты примера мы берем средние из v2 (они похожи)
                 if (cmbModel.SelectedIndex == 1)
                 {
-                    means = new float[] { 42.5f, 7.1f, 55.0f, 128.0f, 83.0f }; // Примерные для v2
+                    means = new float[] { 42.5f, 7.1f, 55.0f, 128.0f, 83.0f };
                     stds = new float[] { 9.0f, 1.2f, 20.0f, 8.0f, 6.0f };
                 }
 

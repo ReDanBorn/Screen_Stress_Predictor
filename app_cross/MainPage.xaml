@@ -1,0 +1,82 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SleepStressPredictor.Maui.MainPage"
+             Title="Sleep-Stress Predictor">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+
+            <Label Text="Sleep-Stress Predictor" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
+
+            <Picker x:Name="ModelPicker" Title="Версия модели" SelectedIndex="0" SelectedIndexChanged="OnModelChanged">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Модель v1 (Оригинал)</x:String>
+                        <x:String>Модель v2 (Дополненная)</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Label Text="Возраст" />
+            <Entry x:Name="AgeEntry" Text="30" Keyboard="Numeric" />
+
+            <Label Text="Сон (часов)" />
+            <Entry x:Name="SleepEntry" Text="7.0" Keyboard="Numeric" />
+
+            <Label Text="Активность (мин/день)" />
+            <Entry x:Name="ActivityEntry" Text="60" Keyboard="Numeric" />
+
+            <Label Text="Давление (систолическое)" />
+            <Entry x:Name="SystolicEntry" Text="120" Keyboard="Numeric" />
+
+            <Label Text="Давление (диастолическое)" />
+            <Entry x:Name="DiastolicEntry" Text="80" Keyboard="Numeric" />
+
+            <Label Text="Пол" />
+            <Picker x:Name="GenderPicker" SelectedIndex="0">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Female</x:String>
+                        <x:String>Male</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Label Text="Профессия" />
+            <Picker x:Name="OccupationPicker" SelectedIndex="0">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Accountant</x:String>
+                        <x:String>Doctor</x:String>
+                        <x:String>Engineer</x:String>
+                        <x:String>Lawyer</x:String>
+                        <x:String>Manager</x:String>
+                        <x:String>Nurse</x:String>
+                        <x:String>Sales Representative</x:String>
+                        <x:String>Salesperson</x:String>
+                        <x:String>Scientist</x:String>
+                        <x:String>Software Engineer</x:String>
+                        <x:String>Teacher</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Label Text="BMI" />
+            <Picker x:Name="BmiPicker" SelectedIndex="0">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Normal</x:String>
+                        <x:String>Obese</x:String>
+                        <x:String>Overweight</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Button x:Name="PredictButton" Text="Рассчитать риск" Clicked="OnPredictClicked" BackgroundColor="LightBlue" TextColor="Black" />
+
+            <Label x:Name="ResultLabel" Text="Ожидание..." FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

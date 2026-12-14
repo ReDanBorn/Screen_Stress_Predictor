@@ -1,0 +1,11 @@
+<Shell
+    x:Class="SleepStressPredictor.Maui.AppShell"
+    xmlns:local="clr-namespace:SleepStressPredictor.Maui"
+    Title="SleepStressPredictor.Maui">
+
+    <ShellContent
+        Title="Home"
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="MainPage" />
+
+</Shell>
