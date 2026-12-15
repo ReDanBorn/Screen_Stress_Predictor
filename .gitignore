@@ -45,6 +45,10 @@ feature_names_v2.json
 !app_cross/Resources/Raw/*.onnx
 !app_cross/Resources/Raw/*.json
 
+# Разрешаем модель и JSON для WinForms
+!app_windows/*.json
+!app_windows/*.onnx
+
 # ============================================================
 # .NET / C#
 # ============================================================
