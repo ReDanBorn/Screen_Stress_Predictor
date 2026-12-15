@@ -1,6 +1,6 @@
 using Foundation;
 
-namespace SleepStressPredictor.Maui;
+namespace ScreenStressPredictor.Maui;
 
 [Register("SceneDelegate")]
 public class SceneDelegate : MauiUISceneDelegate
