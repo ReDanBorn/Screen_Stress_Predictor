@@ -62,9 +62,10 @@ public partial class MainPage : ContentPage
             if (_session == null) throw new Exception("Модель не загружена!");
 
             // Время отхода ко сну
-            int minutes = BedtimePicker.Time.Hours * 60 + BedtimePicker.Time.Minutes;
+            var t = BedtimePicker.Time ?? TimeSpan.Zero;
+            int minutes = t.Hours * 60 + t.Minutes;
             int bedtimeMinutes = minutes >= 720 ? minutes - 1440 : minutes; // 23:10 -> -50; 00:30 -> +30
-            string bedtimeStr = $"{BedtimePicker.Time.Hours:00}:{BedtimePicker.Time.Minutes:00}";
+            string bedtimeStr = $"{t.Hours:00}:{t.Minutes:00}";
 
             float[] rawNumeric =
             {
