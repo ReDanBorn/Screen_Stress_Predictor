@@ -9,7 +9,7 @@ using System.Windows.Forms;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 
-namespace SleepStressPredictor
+namespace ScreenStressPredictor
 {
     public partial class Form1 : Form
     {

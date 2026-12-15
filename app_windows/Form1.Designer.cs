@@ -1,4 +1,4 @@
-﻿namespace SleepStressPredictor;
+﻿namespace ScreenStressPredictor;
 
 partial class Form1
 {

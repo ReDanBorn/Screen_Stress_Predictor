@@ -1,4 +1,4 @@
-namespace SleepStressPredictor;
+namespace ScreenStressPredictor;
 
 static class Program
 {

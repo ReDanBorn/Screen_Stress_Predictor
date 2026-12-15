@@ -44,20 +44,20 @@ jobs:
         run: dotnet workload install maui maccatalyst --version 10.0.302
       - name: Build macOS app
         run: |
-          dotnet publish app_cross/SleepStressPredictor.Maui.csproj \
+          dotnet publish app_cross/ScreenStressPredictor.Maui.csproj \
             -f net10.0-maccatalyst -c Release -r maccatalyst-arm64 \
             --self-contained true -p:CreatePackage=false
       - name: Create DMG
         run: |
           brew install create-dmg
-          create-dmg --volname "Sleep-Stress Predictor" \
+          create-dmg --volname "Screen-Stress Predictor" \
             --app-drop-link 450 200 \
-            "SleepStressPredictor.dmg" \
+            "ScreenStressPredictor.dmg" \
             "app_cross/bin/Release/net10.0-maccatalyst/maccatalyst-arm64/ScreenStressPredictor.Maui.app"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-dmg
-          path: SleepStressPredictor.dmg
+          path: ScreenStressPredictor.dmg
 
   create-release:
     needs: [build-winforms, build-macos]

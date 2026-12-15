@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-	    <AssemblyName>SleepStressPredictor_x64</AssemblyName>
+	    <AssemblyName>ScreenStressPredictor_x64</AssemblyName>
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net9.0-windows</TargetFramework>
 		<Nullable>disable</Nullable>
