@@ -2,36 +2,62 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SleepStressPredictor.Maui.MainPage"
-             Title="Sleep-Stress Predictor">
+             Title="Screen-Stress Predictor">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="12">
+        <VerticalStackLayout Padding="20" Spacing="10">
 
-            <Label Text="Sleep-Stress Predictor" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
-
-            <Picker x:Name="ModelPicker" Title="Версия модели" SelectedIndex="0" SelectedIndexChanged="OnModelChanged">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Модель v1 (Оригинал)</x:String>
-                        <x:String>Модель v2 (Дополненная)</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
+            <Label Text="Screen-Stress Predictor"
+                   FontSize="24" FontAttributes="Bold"
+                   HorizontalOptions="Center" />
 
             <Label Text="Возраст" />
             <Entry x:Name="AgeEntry" Text="30" Keyboard="Numeric" />
 
-            <Label Text="Сон (часов)" />
+            <Label Text="Наличие детей (0 — нет, 1 — да)" />
+            <Entry x:Name="ChildrenEntry" Text="0" Keyboard="Numeric" />
+
+            <Label Text="Диагностирована тревожность (0 — нет, 1 — да)" />
+            <Entry x:Name="AnxietyEntry" Text="0" Keyboard="Numeric" />
+
+            <Label Text="Рабочих часов в день" />
+            <Entry x:Name="WorkHoursEntry" Text="6.0" Keyboard="Numeric" />
+
+            <Label Text="Экранное время, ч/день" />
+            <Entry x:Name="ScreenTimeEntry" Text="6.0" Keyboard="Numeric" />
+
+            <Label Text="Экранное время в выходные, ч/день" />
+            <Entry x:Name="WeekendExtraEntry" Text="1.5" Keyboard="Numeric" />
+
+            <Label Text="Экранное время в соц.сетях, мин/день" />
+            <Entry x:Name="SocialMediaEntry" Text="120" Keyboard="Numeric" />
+
+            <Label Text="Экранное время после 22:00, мин/день" />
+            <Entry x:Name="ScreenAfter10Entry" Text="50" Keyboard="Numeric" />
+
+            <Label Text="Пользуется экраном ночью (0 — нет, 1 — да)" />
+            <Entry x:Name="LateNightEntry" Text="0" Keyboard="Numeric" />
+
+            <Label Text="Кофеин, мг/день" />
+            <Entry x:Name="CaffeineEntry" Text="150" Keyboard="Numeric" />
+
+            <Label Text="Алкоголь, порций/нед. (1 порция ≈ 10 г спирта)" />
+            <Entry x:Name="AlcoholEntry" Text="2.0" Keyboard="Numeric" />
+
+            <Label Text="Активность, мин/день" />
+            <Entry x:Name="ExerciseEntry" Text="30" Keyboard="Numeric" />
+
+            <Label Text="Кол-во шагов в день" />
+            <Entry x:Name="StepsEntry" Text="8000" Keyboard="Numeric" />
+
+            <Label Text="Время на улице, мин/день" />
+            <Entry x:Name="OutdoorEntry" Text="40" Keyboard="Numeric" />
+
+            <Label Text="Сон, ч/сутки" />
             <Entry x:Name="SleepEntry" Text="7.0" Keyboard="Numeric" />
 
-            <Label Text="Активность (мин/день)" />
-            <Entry x:Name="ActivityEntry" Text="60" Keyboard="Numeric" />
-
-            <Label Text="Давление (систолическое)" />
-            <Entry x:Name="SystolicEntry" Text="120" Keyboard="Numeric" />
-
-            <Label Text="Давление (диастолическое)" />
-            <Entry x:Name="DiastolicEntry" Text="80" Keyboard="Numeric" />
+            <Label Text="Качество сна (1–10)" />
+            <Entry x:Name="SleepQualityEntry" Text="5.0" Keyboard="Numeric" />
 
             <Label Text="Пол" />
             <Picker x:Name="GenderPicker" SelectedIndex="0">
@@ -39,6 +65,22 @@
                     <x:Array Type="{x:Type x:String}">
                         <x:String>Female</x:String>
                         <x:String>Male</x:String>
+                        <x:String>Non-binary</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Label Text="Страна" />
+            <Picker x:Name="CountryPicker" SelectedIndex="0">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Australia</x:String>
+                        <x:String>Brazil</x:String>
+                        <x:String>Canada</x:String>
+                        <x:String>Germany</x:String>
+                        <x:String>India</x:String>
+                        <x:String>United Kingdom</x:String>
+                        <x:String>United States</x:String>
                     </x:Array>
                 </Picker.ItemsSource>
             </Picker>
@@ -47,35 +89,55 @@
             <Picker x:Name="OccupationPicker" SelectedIndex="0">
                 <Picker.ItemsSource>
                     <x:Array Type="{x:Type x:String}">
-                        <x:String>Accountant</x:String>
-                        <x:String>Doctor</x:String>
-                        <x:String>Engineer</x:String>
-                        <x:String>Lawyer</x:String>
-                        <x:String>Manager</x:String>
-                        <x:String>Nurse</x:String>
-                        <x:String>Sales Representative</x:String>
-                        <x:String>Salesperson</x:String>
-                        <x:String>Scientist</x:String>
-                        <x:String>Software Engineer</x:String>
+                        <x:String>Healthcare worker</x:String>
+                        <x:String>Office worker</x:String>
+                        <x:String>Retail worker</x:String>
+                        <x:String>Self-employed</x:String>
+                        <x:String>Software developer</x:String>
+                        <x:String>Student</x:String>
                         <x:String>Teacher</x:String>
+                        <x:String>Unemployed</x:String>
                     </x:Array>
                 </Picker.ItemsSource>
             </Picker>
 
-            <Label Text="BMI" />
-            <Picker x:Name="BmiPicker" SelectedIndex="0">
+            <Label Text="Хронотип" />
+            <Picker x:Name="ChronotypePicker" SelectedIndex="0">
                 <Picker.ItemsSource>
                     <x:Array Type="{x:Type x:String}">
-                        <x:String>Normal</x:String>
-                        <x:String>Obese</x:String>
-                        <x:String>Overweight</x:String>
+                        <x:String>Evening type</x:String>
+                        <x:String>Intermediate</x:String>
+                        <x:String>Morning type</x:String>
                     </x:Array>
                 </Picker.ItemsSource>
             </Picker>
 
-            <Button x:Name="PredictButton" Text="Рассчитать риск" Clicked="OnPredictClicked" BackgroundColor="LightBlue" TextColor="Black" />
+            <Label Text="Уровень физ. подготовленности" />
+            <Picker x:Name="FitnessPicker" SelectedIndex="0">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>High</x:String>
+                        <x:String>Low</x:String>
+                        <x:String>Medium</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
 
-            <Label x:Name="ResultLabel" Text="Ожидание..." FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+            <Label Text="Время отхода ко сну" />
+            <TimePicker x:Name="BedtimePicker" Time="23:10:00" />
+
+            <Button x:Name="PredictButton"
+                    Text="Рассчитать риск"
+                    Clicked="OnPredictClicked"
+                    BackgroundColor="LightBlue"
+                    TextColor="Black" />
+
+            <Label x:Name="ResultLabel"
+                   Text="Ожидание..."
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center" />
 
         </VerticalStackLayout>
     </ScrollView>

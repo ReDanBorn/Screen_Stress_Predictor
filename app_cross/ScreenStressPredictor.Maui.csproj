@@ -41,9 +41,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\Raw\stress_model.onnx" />
-    <EmbeddedResource Include="Resources\Raw\stress_model_v2.onnx" />
     <EmbeddedResource Include="Resources\Raw\feature_names.json" />
-    <EmbeddedResource Include="Resources\Raw\feature_names_v2.json" />
   </ItemGroup>
 
   <ItemGroup>

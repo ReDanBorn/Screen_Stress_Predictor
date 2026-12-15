@@ -7,29 +7,25 @@ namespace SleepStressPredictor.Maui;
 
 public partial class MainPage : ContentPage
 {
-    private InferenceSession _session;
-    private string _inputName;
+    private InferenceSession? _session;
+    private string? _inputName;
     private JsonElement _jsonMeta;
-    private double _threshold;
 
     public MainPage()
     {
         InitializeComponent();
-        LoadModelAsync("v1");
+        _ = LoadModelAsync();
     }
 
-    private async Task LoadModelAsync(string version)
+    private async Task LoadModelAsync()
     {
         try
         {
-            string modelResName = version == "v1" ? "stress_model.onnx" : "stress_model_v2.onnx";
-            string jsonResName = version == "v1" ? "feature_names.json" : "feature_names_v2.json";
-
             var assembly = Assembly.GetExecutingAssembly();
-            string modelFull = assembly.GetManifestResourceNames()
-                .FirstOrDefault(n => n.EndsWith(modelResName, StringComparison.OrdinalIgnoreCase));
-            string jsonFull = assembly.GetManifestResourceNames()
-                .FirstOrDefault(n => n.EndsWith(jsonResName, StringComparison.OrdinalIgnoreCase));
+            string? modelFull = assembly.GetManifestResourceNames()
+                .FirstOrDefault(n => n.EndsWith("stress_model.onnx", StringComparison.OrdinalIgnoreCase));
+            string? jsonFull = assembly.GetManifestResourceNames()
+                .FirstOrDefault(n => n.EndsWith("feature_names.json", StringComparison.OrdinalIgnoreCase));
 
             if (modelFull == null || jsonFull == null)
                 throw new Exception("Ресурсы не найдены: " + string.Join(", ", assembly.GetManifestResourceNames()));
@@ -38,19 +34,18 @@ public partial class MainPage : ContentPage
             using (var reader = new StreamReader(jsonStream))
             {
                 _jsonMeta = JsonDocument.Parse(await reader.ReadToEndAsync()).RootElement;
-                _threshold = _jsonMeta.GetProperty("business_threshold").GetDouble();
             }
 
             using (var modelStream = assembly.GetManifestResourceStream(modelFull))
             using (var ms = new MemoryStream())
             {
-                await modelStream.CopyToAsync(ms);
+                await modelStream!.CopyToAsync(ms);
                 _session?.Dispose();
                 _session = new InferenceSession(ms.ToArray());
                 _inputName = _session.InputMetadata.Keys.First();
             }
 
-            ResultLabel.Text = $"Модель {version} загружена (встроена)";
+            ResultLabel.Text = "Модель загружена";
             ResultLabel.TextColor = Colors.Black;
         }
         catch (Exception ex)
@@ -60,58 +55,78 @@ public partial class MainPage : ContentPage
         }
     }
 
-    private async void OnModelChanged(object sender, EventArgs e)
-    {
-        string version = ModelPicker.SelectedIndex == 0 ? "v1" : "v2";
-        await LoadModelAsync(version);
-    }
-
     private async void OnPredictClicked(object sender, EventArgs e)
     {
         try
         {
-            if (_session == null)
-                throw new Exception("Модель не загружена!");
+            if (_session == null) throw new Exception("Модель не загружена!");
 
-            float age = float.Parse(AgeEntry.Text);
-            float sleep = float.Parse(SleepEntry.Text);
-            float activity = float.Parse(ActivityEntry.Text);
-            float systolic = float.Parse(SystolicEntry.Text);
-            float diastolic = float.Parse(DiastolicEntry.Text);
+            // Время отхода ко сну
+            int minutes = BedtimePicker.Time.Hours * 60 + BedtimePicker.Time.Minutes;
+            int bedtimeMinutes = minutes >= 720 ? minutes - 1440 : minutes; // 23:10 -> -50; 00:30 -> +30
+            string bedtimeStr = $"{BedtimePicker.Time.Hours:00}:{BedtimePicker.Time.Minutes:00}";
 
-            string gender = GenderPicker.SelectedItem?.ToString() ?? "Female";
-            string occupation = OccupationPicker.SelectedItem?.ToString() ?? "Accountant";
-            string bmi = BmiPicker.SelectedItem?.ToString() ?? "Normal";
+            float[] rawNumeric =
+            {
+                float.Parse(AgeEntry.Text),
+                float.Parse(ChildrenEntry.Text),
+                float.Parse(AnxietyEntry.Text),
+                float.Parse(WorkHoursEntry.Text),
+                float.Parse(ScreenTimeEntry.Text),
+                float.Parse(WeekendExtraEntry.Text),
+                float.Parse(SocialMediaEntry.Text),
+                float.Parse(ScreenAfter10Entry.Text),
+                float.Parse(LateNightEntry.Text),
+                float.Parse(CaffeineEntry.Text),
+                float.Parse(AlcoholEntry.Text),
+                float.Parse(ExerciseEntry.Text),
+                float.Parse(StepsEntry.Text),
+                float.Parse(OutdoorEntry.Text),
+                (float)bedtimeMinutes,
+                float.Parse(SleepEntry.Text),
+                float.Parse(SleepQualityEntry.Text)
+            };
 
-            var featureList = _jsonMeta.GetProperty("feature_names").EnumerateArray().Select(x => x.GetString()).ToList();
+            // MEANS/STDS из Python (17 чисел)
+            float[] means = { 33.354085f, 0.386111f, 0.122141f, 5.995294f, 6.266577f, 1.464542f, 147.672141f, 58.739052f, 0.471160f, 177.076389f, 3.498194f, 26.781454f, 8295.934641f, 38.300980f, -44.865850f, 7.492086f, 4.817059f };
+            float[] stds  = { 10.488966f, 0.486857f, 0.327448f, 1.587728f, 1.914165f, 0.619354f, 50.596179f, 28.821669f, 0.499168f, 36.400237f, 1.217955f, 15.429982f, 1503.193181f, 3.741081f, 53.567101f, 0.416660f, 0.610104f };
+
+            string[] numNames =
+            {
+                "num__age", "num__has_children", "num__diagnosed_anxiety",
+                "num__avg_work_hours", "num__avg_screen_time_hours",
+                "num__weekend_extra_screen_hours", "num__avg_social_media_minutes",
+                "num__avg_screen_after_10pm_minutes", "num__late_night_screen_user",
+                "num__avg_caffeine_mg", "num__alcohol_units_per_week",
+                "num__avg_exercise_minutes", "num__avg_daily_steps",
+                "num__avg_outdoor_minutes", "num__bedtime_minutes_from_midnight",
+                "num__avg_sleep_hours", "num__avg_sleep_quality"
+            };
+
+            var featureList = _jsonMeta.GetProperty("feature_names")
+                .EnumerateArray().Select(x => x.GetString()).ToList();
             var featureVector = new float[featureList.Count];
 
-            float[] means = { 41.93f, 6.93f, 57.55f, 129.06f, 84.88f };
-            float[] stds = { 8.46f, 0.81f, 22.31f, 7.38f, 5.95f };
-
-            if (ModelPicker.SelectedIndex == 1)
-            {
-                means = new float[] { 40.595668f, 6.617198f, 58.830325f, 131.029333f, 82.565333f };
-                stds = new float[] { 10.864727f, 1.450549f, 20.349299f, 11.537149f, 6.939385f };
-            }
-
-            float[] rawNumeric = { age, sleep, activity, systolic, diastolic };
-            string[] numNames = { "num__Age", "num__Sleep Duration", "num__Physical Activity Level", "num__Systolic", "num__Diastolic" };
-
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < numNames.Length; i++)
             {
                 int idx = featureList.IndexOf(numNames[i]);
-                if (idx != -1) featureVector[idx] = (rawNumeric[i] - means[i]) / stds[i];
+                if (idx != -1)
+                    featureVector[idx] = (rawNumeric[i] - means[i]) / stds[i];
             }
 
-            int idxGender = featureList.IndexOf($"cat__Gender_{gender}");
-            if (idxGender != -1) featureVector[idxGender] = 1;
+            void SetOneHot(string prefix, string? value)
+            {
+                if (string.IsNullOrWhiteSpace(value)) return;
+                int idx = featureList.IndexOf($"cat__{prefix}_{value}");
+                if (idx != -1) featureVector[idx] = 1;
+            }
 
-            int idxOcc = featureList.IndexOf($"cat__Occupation_{occupation}");
-            if (idxOcc != -1) featureVector[idxOcc] = 1;
-
-            int idxBmi = featureList.IndexOf($"cat__BMI Category_{bmi}");
-            if (idxBmi != -1) featureVector[idxBmi] = 1;
+            SetOneHot("gender", GenderPicker.SelectedItem?.ToString());
+            SetOneHot("country", CountryPicker.SelectedItem?.ToString());
+            SetOneHot("occupation", OccupationPicker.SelectedItem?.ToString());
+            SetOneHot("chronotype", ChronotypePicker.SelectedItem?.ToString());
+            SetOneHot("fitness_level", FitnessPicker.SelectedItem?.ToString());
+            SetOneHot("avg_bedtime", bedtimeStr);
 
             var tensor = new DenseTensor<float>(featureVector, new[] { 1, featureVector.Length });
             var inputs = new List<NamedOnnxValue> { NamedOnnxValue.CreateFromTensor(_inputName, tensor) };
@@ -120,14 +135,18 @@ public partial class MainPage : ContentPage
             var outputValue = results.FirstOrDefault(r => r.Name == "probabilities");
             if (outputValue == null) throw new Exception("ONNX не вернул 'probabilities'!");
 
-            var outputTensor = outputValue.AsTensor<float>();
-            var flatArray = outputTensor.ToArray();
-            float proba = flatArray.Length >= 2 ? flatArray[1] : flatArray[0];
+            var probs = outputValue.AsTensor<float>().ToArray();
+            int bestIdx = Array.IndexOf(probs, probs.Max());
+            string[] classes = { "Низкий (Low)", "Средний (Moderate)", "Высокий (High)" };
 
-            bool isHighStress = proba >= _threshold;
-            string versionName = ModelPicker.SelectedIndex == 0 ? "v1" : "v2";
-            ResultLabel.Text = $"[{versionName}] Риск: {proba:P1}\nСтатус: {(isHighStress ? "ВЫСОКИЙ" : "НИЗКИЙ")}\n(Порог: {_threshold:P0})";
-            ResultLabel.TextColor = isHighStress ? Colors.Red : Colors.Green;
+            ResultLabel.Text =
+                $"Категория стресса: {classes[bestIdx]}\n" +
+                $"Уверенность: {probs[bestIdx]:P1}\n" +
+                $"Low: {probs[0]:P1} | Moderate: {probs[1]:P1} | High: {probs[2]:P1}";
+
+            ResultLabel.TextColor = bestIdx == 2 ? Colors.Red
+                                  : bestIdx == 1 ? Colors.Orange
+                                  : Colors.Green;
         }
         catch (Exception ex)
         {
