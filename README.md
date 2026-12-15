@@ -10,7 +10,7 @@ ML-сервис для оценки риска повышенного стрес
 
 **Задача:** многоклассовая классификация — предсказать категорию стресса (`stress_category`) по 23 признакам (17 числовых + 6 категориальных).
 
-**Данные:** Screen Time and Mental Health Dataset — 400+ записей, 28 признаков: возраст, пол, страна, профессия, хронотип, дети, фитнес, тревожность, рабочие часы, экранное время, соцсети, экран после 22:00, кофеин, алкоголь, активность, шаги, улица, время сна, качество сна, настроение, продуктивность, стресс.
+**Данные:** Screen Time and Mental Health Dataset — 15300 записей, 28 признаков: возраст, пол, страна, профессия, хронотип, дети, фитнес, тревожность, рабочие часы, экранное время, соцсети, экран после 22:00, кофеин, алкоголь, активность, шаги, улица, время сна, качество сна, настроение, продуктивность, стресс.
 
 **Отрасль:** медицина / охрана психического здоровья.
 
@@ -41,12 +41,12 @@ ML-сервис для оценки риска повышенного стрес
 
 | Модель | Accuracy | F1-weighted | F1-macro |
 |---|---|---|---|
-| Dummy (majority) | — | — | — |
-| LogReg (baseline) | — | — | — |
-| LightGBM | — | — | — |
-| RandomForest | — | — | — |
+| Dummy (majority) | 0.356 | 0.187 | 0.175 |
+| LogReg (baseline) | 0.853 | 0.853 | 0.853 |
+| LightGBM | 0.854 | 0.855 | 0.854 |
+| RandomForest | 0.841 | 0.841 | 0.840 |
 
-*Заполняется после прогона ноутбука. Цель — F1-weighted ≥ 0.70 (требование ДЗ).*
+*Цель — F1-weighted ≥ 0.70*
 
 ## 🗂️ Структура репозитория
 ```
@@ -86,15 +86,15 @@ Sleep_Stress_Predictor/
 ```
 
 
-## 🚀 Быстрый старт
+# 🚀 Быстрый старт
 
-### Вариант 1 — скачать готовое приложение (рекомендуется)
+# Вариант 1 — скачать готовое приложение (рекомендуется)
 
 Перейди в раздел **Releases** и скачай сборку под свою ОС:
 
 | Платформа | Файл | Что делать |
 |---|---|---|
-| **Windows 10/11 (x64)** | `SleepStressPredictor_x64.exe` | Скачать и запустить. .NET ставить не нужно — рантайм внутри. |
+| **Windows 10/11 (x64)** | `ScreenStressPredictor_x64.exe` | Скачать и запустить. .NET ставить не нужно — рантайм внутри. |
 | **macOS (Apple Silicon: M1/M2/M3)** | `ScreenStressPredictor.dmg` | Открыть `.dmg`, перетащить приложение в `Applications`, запустить. |
 
 > **Windows:** SmartScreen может показать предупреждение «Неизвестный издатель» — нажми «Подробнее» → «Выполнить в любом случае». Это нормально для неподписанного `.exe`.
@@ -105,27 +105,26 @@ Sleep_Stress_Predictor/
 > ```
 > Это связано с отсутствием notarization (требует Apple Developer Account).
 
-### Вариант 2 — собрать из исходников
+# Вариант 2 — собрать из исходников
 
-#### 1. Обучение модели (Python)
+## 1. Обучение модели (Python)
+- Открываем проект (```VS Code/Pycharm``` с плагином ```Jupyter Notebook```)
+- Устанавливаем зависимости (```pip install -r requirements.txt```)
+- Открываем файл notebooks\screen_stress_train.ipynb
+- Выполняем код
 
-```bash
-pip install -r requirements.txt
-jupyter notebook notebooks/screen_stress_train.ipynb
-```
-
-#### 2. Копирование полученных моделей (stress_model.onnx и feature_names.json) в папки графических интерфейсов (app_windows и app_cross)
-##### Windows (Windows Forms)
+## 2. Копирование полученных моделей (stress_model.onnx и feature_names.json) в папки графических интерфейсов (app_windows и app_cross)
+#### Windows (Windows Forms)
 ```.\models\stress_model.onnx``` => ```.\app_windows\stress_model.onnx```
 
 ```.\models\feature_names.json``` => ```.\app_windows\feature_names.json```
 
-##### Windows + MacOS (NET MAUI) #Кроссплатформенный вариант
+#### Windows + MacOS (NET MAUI) #Кроссплатформенный вариант
 ```.\models\stress_model.onnx``` => ```.\app_cross\Resources\Raw\stress_model.onnx```
 
 ```.\models\feature_names.json``` => ```.\app_cross\Resources\Raw\feature_names.json```
 
-#### 3. Запуск интерфейсов (через терминал)
+## 3. Запуск интерфейсов (через терминал)
 ------------------
 ## 3.1 Mac OS
 #### Для запуска на Mac OS потребуется установить:
@@ -152,6 +151,7 @@ jupyter notebook notebooks/screen_stress_train.ipynb
   "ScreenStressPredictor.dmg" \
   "app_cross/bin/Release/net10.0-maccatalyst/maccatalyst-arm64/ScreenStressPredictor.Maui.app"
   ```
+- Открываем приложение
 
 --------------------
 ## 3.2 Windows
