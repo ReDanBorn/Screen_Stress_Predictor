@@ -1,143 +1,175 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="SleepStressPredictor.Maui.MainPage"
+             x:Class="ScreenStressPredictor.Maui.MainPage"
              Title="Screen-Stress Predictor">
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="10">
+            <Grid ColumnDefinitions="Auto,180,Auto,180"
+                  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                  ColumnSpacing="12" RowSpacing="6">
 
-            <Label Text="Screen-Stress Predictor"
-                   FontSize="24" FontAttributes="Bold"
-                   HorizontalOptions="Center" />
+                <!-- ЛЕВАЯ КОЛОНКА -->
+                <Label Grid.Row="0" Grid.Column="0" Text="Возраст:" VerticalOptions="Center" />
+                <Entry Grid.Row="0" Grid.Column="1" x:Name="AgeEntry" Text="30" Keyboard="Numeric" />
 
-            <Label Text="Возраст" />
-            <Entry x:Name="AgeEntry" Text="30" Keyboard="Numeric" />
+                <Label Grid.Row="1" Grid.Column="0" Text="Наличие детей (0 — нет, 1 — да):" VerticalOptions="Center" />
+                <Entry Grid.Row="1" Grid.Column="1" x:Name="ChildrenEntry" Text="0" Keyboard="Numeric" />
 
-            <Label Text="Наличие детей (0 — нет, 1 — да)" />
-            <Entry x:Name="ChildrenEntry" Text="0" Keyboard="Numeric" />
+                <Label Grid.Row="2" Grid.Column="0" Text="Диагностирована тревожность (0 — нет, 1 — да):" VerticalOptions="Center" />
+                <Entry Grid.Row="2" Grid.Column="1" x:Name="AnxietyEntry" Text="0" Keyboard="Numeric" />
 
-            <Label Text="Диагностирована тревожность (0 — нет, 1 — да)" />
-            <Entry x:Name="AnxietyEntry" Text="0" Keyboard="Numeric" />
+                <Label Grid.Row="3" Grid.Column="0" Text="Рабочих часов в день:" VerticalOptions="Center" />
+                <Entry Grid.Row="3" Grid.Column="1" x:Name="WorkHoursEntry" Text="6.0" Keyboard="Numeric" />
 
-            <Label Text="Рабочих часов в день" />
-            <Entry x:Name="WorkHoursEntry" Text="6.0" Keyboard="Numeric" />
+                <Label Grid.Row="4" Grid.Column="0" Text="Экранное время, ч/день:" VerticalOptions="Center" />
+                <Entry Grid.Row="4" Grid.Column="1" x:Name="ScreenTimeEntry" Text="6.0" Keyboard="Numeric" />
 
-            <Label Text="Экранное время, ч/день" />
-            <Entry x:Name="ScreenTimeEntry" Text="6.0" Keyboard="Numeric" />
+                <Label Grid.Row="5" Grid.Column="0" Text="Экранное время в выходные, ч/день:" VerticalOptions="Center" />
+                <Entry Grid.Row="5" Grid.Column="1" x:Name="WeekendExtraEntry" Text="1.5" Keyboard="Numeric" />
 
-            <Label Text="Экранное время в выходные, ч/день" />
-            <Entry x:Name="WeekendExtraEntry" Text="1.5" Keyboard="Numeric" />
+                <Label Grid.Row="6" Grid.Column="0" Text="Экранное время в соц.сетях, мин/день:" VerticalOptions="Center" />
+                <Entry Grid.Row="6" Grid.Column="1" x:Name="SocialMediaEntry" Text="120" Keyboard="Numeric" />
 
-            <Label Text="Экранное время в соц.сетях, мин/день" />
-            <Entry x:Name="SocialMediaEntry" Text="120" Keyboard="Numeric" />
+                <Label Grid.Row="7" Grid.Column="0" Text="Экранное время после 22:00, мин/день:" VerticalOptions="Center" />
+                <Entry Grid.Row="7" Grid.Column="1" x:Name="ScreenAfter10Entry" Text="50" Keyboard="Numeric" />
 
-            <Label Text="Экранное время после 22:00, мин/день" />
-            <Entry x:Name="ScreenAfter10Entry" Text="50" Keyboard="Numeric" />
+                <Label Grid.Row="8" Grid.Column="0" Text="Пользуется экраном ночью (0 — нет, 1 — да):" VerticalOptions="Center" />
+                <Entry Grid.Row="8" Grid.Column="1" x:Name="LateNightEntry" Text="0" Keyboard="Numeric" />
 
-            <Label Text="Пользуется экраном ночью (0 — нет, 1 — да)" />
-            <Entry x:Name="LateNightEntry" Text="0" Keyboard="Numeric" />
+                <Label Grid.Row="9" Grid.Column="0" Text="Кофеин, мг/день:" VerticalOptions="Center" />
+                <Entry Grid.Row="9" Grid.Column="1" x:Name="CaffeineEntry" Text="150" Keyboard="Numeric" />
 
-            <Label Text="Кофеин, мг/день" />
-            <Entry x:Name="CaffeineEntry" Text="150" Keyboard="Numeric" />
+                <Label Grid.Row="10" Grid.Column="0" Text="Алкоголь, порций/нед. (1 порция ≈ 10 г спирта):" VerticalOptions="Center" />
+                <Entry Grid.Row="10" Grid.Column="1" x:Name="AlcoholEntry" Text="2.0" Keyboard="Numeric" />
 
-            <Label Text="Алкоголь, порций/нед. (1 порция ≈ 10 г спирта)" />
-            <Entry x:Name="AlcoholEntry" Text="2.0" Keyboard="Numeric" />
+                <Label Grid.Row="11" Grid.Column="0" Text="Активность, мин/день:" VerticalOptions="Center" />
+                <Entry Grid.Row="11" Grid.Column="1" x:Name="ExerciseEntry" Text="30" Keyboard="Numeric" />
 
-            <Label Text="Активность, мин/день" />
-            <Entry x:Name="ExerciseEntry" Text="30" Keyboard="Numeric" />
+                <Label Grid.Row="12" Grid.Column="0" Text="Кол-во шагов в день:" VerticalOptions="Center" />
+                <Entry Grid.Row="12" Grid.Column="1" x:Name="StepsEntry" Text="8000" Keyboard="Numeric" />
 
-            <Label Text="Кол-во шагов в день" />
-            <Entry x:Name="StepsEntry" Text="8000" Keyboard="Numeric" />
+                <!-- ПРАВАЯ КОЛОНКА -->
+                <Label Grid.Row="0" Grid.Column="2" Text="Время на улице, мин/день:" VerticalOptions="Center" />
+                <Entry Grid.Row="0" Grid.Column="3" x:Name="OutdoorEntry" Text="40" Keyboard="Numeric" />
 
-            <Label Text="Время на улице, мин/день" />
-            <Entry x:Name="OutdoorEntry" Text="40" Keyboard="Numeric" />
+                <Label Grid.Row="1" Grid.Column="2" Text="Сон, ч/сутки:" VerticalOptions="Center" />
+                <Entry Grid.Row="1" Grid.Column="3" x:Name="SleepEntry" Text="7.0" Keyboard="Numeric" />
 
-            <Label Text="Сон, ч/сутки" />
-            <Entry x:Name="SleepEntry" Text="7.0" Keyboard="Numeric" />
+                <Label Grid.Row="2" Grid.Column="2" Text="Качество сна (1–10):" VerticalOptions="Center" />
+                <Entry Grid.Row="2" Grid.Column="3" x:Name="SleepQualityEntry" Text="5.0" Keyboard="Numeric" />
 
-            <Label Text="Качество сна (1–10)" />
-            <Entry x:Name="SleepQualityEntry" Text="5.0" Keyboard="Numeric" />
+                <Label Grid.Row="3" Grid.Column="2" Text="Пол:" VerticalOptions="Center" />
+                <Picker Grid.Row="3" Grid.Column="3" x:Name="GenderPicker" SelectedIndex="0">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>Female</x:String>
+                            <x:String>Male</x:String>
+                            <x:String>Non-binary</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
 
-            <Label Text="Пол" />
-            <Picker x:Name="GenderPicker" SelectedIndex="0">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Female</x:String>
-                        <x:String>Male</x:String>
-                        <x:String>Non-binary</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
+                <Label Grid.Row="4" Grid.Column="2" Text="Страна:" VerticalOptions="Center" />
+                <Picker Grid.Row="4" Grid.Column="3" x:Name="CountryPicker" SelectedIndex="0">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>Australia</x:String>
+                            <x:String>Brazil</x:String>
+                            <x:String>Canada</x:String>
+                            <x:String>Germany</x:String>
+                            <x:String>India</x:String>
+                            <x:String>United Kingdom</x:String>
+                            <x:String>United States</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
 
-            <Label Text="Страна" />
-            <Picker x:Name="CountryPicker" SelectedIndex="0">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Australia</x:String>
-                        <x:String>Brazil</x:String>
-                        <x:String>Canada</x:String>
-                        <x:String>Germany</x:String>
-                        <x:String>India</x:String>
-                        <x:String>United Kingdom</x:String>
-                        <x:String>United States</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
+                <Label Grid.Row="5" Grid.Column="2" Text="Профессия:" VerticalOptions="Center" />
+                <Picker Grid.Row="5" Grid.Column="3" x:Name="OccupationPicker" SelectedIndex="0">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>Healthcare worker</x:String>
+                            <x:String>Office worker</x:String>
+                            <x:String>Retail worker</x:String>
+                            <x:String>Self-employed</x:String>
+                            <x:String>Software developer</x:String>
+                            <x:String>Student</x:String>
+                            <x:String>Teacher</x:String>
+                            <x:String>Unemployed</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
 
-            <Label Text="Профессия" />
-            <Picker x:Name="OccupationPicker" SelectedIndex="0">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Healthcare worker</x:String>
-                        <x:String>Office worker</x:String>
-                        <x:String>Retail worker</x:String>
-                        <x:String>Self-employed</x:String>
-                        <x:String>Software developer</x:String>
-                        <x:String>Student</x:String>
-                        <x:String>Teacher</x:String>
-                        <x:String>Unemployed</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
+                <Label Grid.Row="6" Grid.Column="2" Text="Хронотип:" VerticalOptions="Center" />
+                <Picker Grid.Row="6" Grid.Column="3" x:Name="ChronotypePicker" SelectedIndex="0">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>Evening type</x:String>
+                            <x:String>Intermediate</x:String>
+                            <x:String>Morning type</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
 
-            <Label Text="Хронотип" />
-            <Picker x:Name="ChronotypePicker" SelectedIndex="0">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Evening type</x:String>
-                        <x:String>Intermediate</x:String>
-                        <x:String>Morning type</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
+                <Label Grid.Row="7" Grid.Column="2" Text="Уровень физ. подготовленности:" VerticalOptions="Center" />
+                <Picker Grid.Row="7" Grid.Column="3" x:Name="FitnessPicker" SelectedIndex="0">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>High</x:String>
+                            <x:String>Low</x:String>
+                            <x:String>Medium</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
 
-            <Label Text="Уровень физ. подготовленности" />
-            <Picker x:Name="FitnessPicker" SelectedIndex="0">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>High</x:String>
-                        <x:String>Low</x:String>
-                        <x:String>Medium</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
+                <Label Grid.Row="8" Grid.Column="2" Text="Время отхода ко сну (часы):" VerticalOptions="Center" />
+                <Picker Grid.Row="8" Grid.Column="3" x:Name="BedtimeHourPicker" SelectedIndex="23">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>0</x:String><x:String>1</x:String><x:String>2</x:String>
+                            <x:String>3</x:String><x:String>4</x:String><x:String>5</x:String>
+                            <x:String>6</x:String><x:String>7</x:String><x:String>8</x:String>
+                            <x:String>9</x:String><x:String>10</x:String><x:String>11</x:String>
+                            <x:String>12</x:String><x:String>13</x:String><x:String>14</x:String>
+                            <x:String>15</x:String><x:String>16</x:String><x:String>17</x:String>
+                            <x:String>18</x:String><x:String>19</x:String><x:String>20</x:String>
+                            <x:String>21</x:String><x:String>22</x:String><x:String>23</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
 
-            <Label Text="Время отхода ко сну" />
-            <TimePicker x:Name="BedtimePicker" Time="23:10:00" />
+                <Label Grid.Row="9" Grid.Column="2" Text="Время отхода ко сну (минуты):" VerticalOptions="Center" />
+                <Picker Grid.Row="9" Grid.Column="3" x:Name="BedtimeMinutePicker" SelectedIndex="2">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>00</x:String><x:String>05</x:String><x:String>10</x:String>
+                            <x:String>15</x:String><x:String>20</x:String><x:String>25</x:String>
+                            <x:String>30</x:String><x:String>35</x:String><x:String>40</x:String>
+                            <x:String>45</x:String><x:String>50</x:String><x:String>55</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+
+            </Grid>
 
             <Button x:Name="PredictButton"
                     Text="Рассчитать риск"
                     Clicked="OnPredictClicked"
                     BackgroundColor="LightBlue"
-                    TextColor="Black" />
+                    TextColor="Black"
+                    WidthRequest="220"
+                    HorizontalOptions="Center" />
 
-            <Label x:Name="ResultLabel"
-                   Text="Ожидание..."
-                   FontSize="18"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center"
-                   HorizontalTextAlignment="Center" />
+            <Label Text="Окно вывода расчёта" FontAttributes="Bold" />
+            <Border Stroke="LightGray" StrokeThickness="1" Padding="10">
+                <Label x:Name="ResultLabel"
+                       Text="Ожидание..."
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center" />
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>

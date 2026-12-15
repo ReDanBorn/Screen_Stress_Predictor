@@ -1,9 +1,10 @@
-﻿using System.Reflection;
+﻿using System.Globalization;
+using System.Reflection;
 using System.Text.Json;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 
-namespace SleepStressPredictor.Maui;
+namespace ScreenStressPredictor.Maui;
 
 public partial class MainPage : ContentPage
 {
@@ -31,7 +32,7 @@ public partial class MainPage : ContentPage
                 throw new Exception("Ресурсы не найдены: " + string.Join(", ", assembly.GetManifestResourceNames()));
 
             using (var jsonStream = assembly.GetManifestResourceStream(jsonFull))
-            using (var reader = new StreamReader(jsonStream))
+            using (var reader = new StreamReader(jsonStream!))
             {
                 _jsonMeta = JsonDocument.Parse(await reader.ReadToEndAsync()).RootElement;
             }
@@ -45,8 +46,8 @@ public partial class MainPage : ContentPage
                 _inputName = _session.InputMetadata.Keys.First();
             }
 
-            ResultLabel.Text = "Модель загружена";
-            ResultLabel.TextColor = Colors.Black;
+            ResultLabel.Text = "Модель загружена. Заполните поля и нажмите «Рассчитать риск».";
+            ResultLabel.TextColor = Colors.White;
         }
         catch (Exception ex)
         {
@@ -61,31 +62,33 @@ public partial class MainPage : ContentPage
         {
             if (_session == null) throw new Exception("Модель не загружена!");
 
-            // Время отхода ко сну
-            var t = BedtimePicker.Time ?? TimeSpan.Zero;
-            int minutes = t.Hours * 60 + t.Minutes;
+            float F(string? s) => float.Parse((s ?? "0").Replace(',', '.'), CultureInfo.InvariantCulture);
+
+            int hh = BedtimeHourPicker.SelectedIndex;
+            int mm = int.Parse(BedtimeMinutePicker.SelectedItem?.ToString() ?? "00");
+            int minutes = hh * 60 + mm;
             int bedtimeMinutes = minutes >= 720 ? minutes - 1440 : minutes; // 23:10 -> -50; 00:30 -> +30
-            string bedtimeStr = $"{t.Hours:00}:{t.Minutes:00}";
+            string bedtimeStr = $"{hh:00}:{mm:00}";
 
             float[] rawNumeric =
             {
-                float.Parse(AgeEntry.Text),
-                float.Parse(ChildrenEntry.Text),
-                float.Parse(AnxietyEntry.Text),
-                float.Parse(WorkHoursEntry.Text),
-                float.Parse(ScreenTimeEntry.Text),
-                float.Parse(WeekendExtraEntry.Text),
-                float.Parse(SocialMediaEntry.Text),
-                float.Parse(ScreenAfter10Entry.Text),
-                float.Parse(LateNightEntry.Text),
-                float.Parse(CaffeineEntry.Text),
-                float.Parse(AlcoholEntry.Text),
-                float.Parse(ExerciseEntry.Text),
-                float.Parse(StepsEntry.Text),
-                float.Parse(OutdoorEntry.Text),
+                F(AgeEntry.Text),
+                F(ChildrenEntry.Text),
+                F(AnxietyEntry.Text),
+                F(WorkHoursEntry.Text),
+                F(ScreenTimeEntry.Text),
+                F(WeekendExtraEntry.Text),
+                F(SocialMediaEntry.Text),
+                F(ScreenAfter10Entry.Text),
+                F(LateNightEntry.Text),
+                F(CaffeineEntry.Text),
+                F(AlcoholEntry.Text),
+                F(ExerciseEntry.Text),
+                F(StepsEntry.Text),
+                F(OutdoorEntry.Text),
                 (float)bedtimeMinutes,
-                float.Parse(SleepEntry.Text),
-                float.Parse(SleepQualityEntry.Text)
+                F(SleepEntry.Text),
+                F(SleepQualityEntry.Text)
             };
 
             // MEANS/STDS из Python (17 чисел)
@@ -130,7 +133,7 @@ public partial class MainPage : ContentPage
             SetOneHot("avg_bedtime", bedtimeStr);
 
             var tensor = new DenseTensor<float>(featureVector, new[] { 1, featureVector.Length });
-            var inputs = new List<NamedOnnxValue> { NamedOnnxValue.CreateFromTensor(_inputName, tensor) };
+            var inputs = new List<NamedOnnxValue> { NamedOnnxValue.CreateFromTensor(_inputName!, tensor) };
             using var results = _session.Run(inputs);
 
             var outputValue = results.FirstOrDefault(r => r.Name == "probabilities");
@@ -151,7 +154,7 @@ public partial class MainPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Ошибка", ex.Message, "OK");
+            await DisplayAlertAsync("Ошибка", ex.Message, "OK");
         }
     }
 }

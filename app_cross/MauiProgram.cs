@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace SleepStressPredictor.Maui;
+namespace ScreenStressPredictor.Maui;
 
 public static class MauiProgram
 {

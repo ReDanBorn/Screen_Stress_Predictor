@@ -1,9 +1,9 @@
-namespace SleepStressPredictor.Maui;
+namespace ScreenStressPredictor.Maui;
 
 public partial class AppShell : Shell
 {
-	public AppShell()
-	{
-		InitializeComponent();
-	}
+    public AppShell()
+    {
+        InitializeComponent();
+    }
 }

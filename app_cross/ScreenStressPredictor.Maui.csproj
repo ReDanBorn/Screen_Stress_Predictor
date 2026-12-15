@@ -9,7 +9,7 @@
     <Nullable>enable</Nullable>
 
     <ApplicationTitle>ScreenStressPredictor.Maui</ApplicationTitle>
-    <ApplicationId>com.companyname.sleepstresspredictor.maui</ApplicationId>
+    <ApplicationId>com.companyname.screenstresspredictor.maui</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
 
