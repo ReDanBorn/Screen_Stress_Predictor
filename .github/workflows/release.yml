@@ -45,7 +45,8 @@ jobs:
       - name: Build macOS app
         run: |
           dotnet publish app_cross/ScreenStressPredictor.Maui.csproj \
-            -f net10.0-maccatalyst -c Release -r maccatalyst-arm64 \
+            -f net10.0-maccatalyst -c Release \
+            -p:RuntimeIdentifiers="maccatalyst-x64;maccatalyst-arm64" \
             --self-contained true -p:CreatePackage=false
       - name: Create DMG
         run: |
