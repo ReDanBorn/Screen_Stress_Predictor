@@ -42,11 +42,30 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_26.6.app
       - name: Install MAUI workload
         run: dotnet workload install maui maccatalyst --version 10.0.302
-      - name: Build macOS app
+      - name: Build macOS app (both architectures)
         run: |
           dotnet publish app_cross/ScreenStressPredictor.Maui.csproj \
             -f net10.0-maccatalyst -c Release \
+            -p:RuntimeIdentifiers='maccatalyst-x64;maccatalyst-arm64' \
             --self-contained true -p:CreatePackage=false
+      - name: Merge architectures into universal app
+        run: |
+          APP_ARM64="app_cross/bin/Release/net10.0-maccatalyst/maccatalyst-arm64/ScreenStressPredictor.Maui.app"
+          APP_X64="app_cross/bin/Release/net10.0-maccatalyst/maccatalyst-x64/ScreenStressPredictor.Maui.app"
+          UNIVERSAL="app_cross/bin/Release/net10.0-maccatalyst/ScreenStressPredictor.Maui.app"
+
+          # Берём arm64 .app как основу (структура одинаковая)
+          rm -rf "$UNIVERSAL"
+          cp -R "$APP_ARM64" "$UNIVERSAL"
+
+          # Склеиваем главный бинарник через lipo
+          lipo -create \
+            "$APP_ARM64/Contents/MacOS/ScreenStressPredictor.Maui" \
+            "$APP_X64/Contents/MacOS/ScreenStressPredictor.Maui" \
+            -output "$UNIVERSAL/Contents/MacOS/ScreenStressPredictor.Maui"
+
+          # Проверка: должно быть "universal binary with 2 architectures"
+          file "$UNIVERSAL/Contents/MacOS/ScreenStressPredictor.Maui"
       - name: Create DMG
         run: |
           brew install create-dmg
