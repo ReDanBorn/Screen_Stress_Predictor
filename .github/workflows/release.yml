@@ -53,7 +53,7 @@ jobs:
           create-dmg --volname "Screen-Stress Predictor" \
             --app-drop-link 450 200 \
             "ScreenStressPredictor.dmg" \
-            "app_cross/bin/Release/net10.0-maccatalyst/maccatalyst-arm64/ScreenStressPredictor.Maui.app"
+            "app_cross/bin/Release/net10.0-maccatalyst/ScreenStressPredictor.Maui.app"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-dmg
